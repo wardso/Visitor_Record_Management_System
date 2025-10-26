@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Visitor Management System</title>
+    <style>
+        :root {
+            --primary-color: #004aad;
+            --secondary-color: #f4f6f8;
+            --white: #fff;
+            --text-color: #222;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--secondary-color);
+            color: var(--text-color);
+            padding: 0;
+            margin: 0;
+        }
+
+        /* --- Header Styles --- */
+        header {
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky; /* Keep header visible */
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            /* Ensure text wraps on very small screens */
+            word-break: break-word; 
+        }
+
+        .logout-btn {
+            background-color: #e63946;
+            border: none;
+            color: white;
+            padding: 8px 16px; /* Slightly larger for better tap targets */
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c92838;
+        }
+
+        /* --- Main Content Layout --- */
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        h3 {
+             margin-top: 1.5rem;
+             color: var(--primary-color);
+        }
+
+        /* --- Stats Grid --- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: var(--white);
+            padding: 1rem;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-box h3 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 1rem; /* Adjust font size for better fit */
+        }
+        
+        .stat-box p {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        /* --- Card & Form Styles --- */
+        .card {
+            background: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 10px 18px;
+            margin-top: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #003580;
+        }
+        
+        /* Ensure form button is full width on mobile */
+        .card button {
+            width: 100%;
+        }
+
+        /* --- Table Styles (Core Desktop Layout) --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            box-shadow: var(--shadow); /* Added shadow to tables */
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--primary-color);
+            color: white;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Action Buttons in Table */
+        .check-btn, .delete-btn {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            white-space: nowrap; /* Prevent button text from wrapping */
+        }
+
+        .check-btn {
+            background: #00b894;
+        }
+
+        .check-btn:hover {
+            background: #019870;
+        }
+
+        .delete-btn {
+            background: #e63946;
+        }
+
+        .delete-btn:hover {
+            background: #c92838;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            background-color: #002b75;
+            color: white;
+            padding: 1rem;
+            font-size: 0.8rem;
+            margin-top: 3rem;
+        }
+
+        /* ================================================= */
+        /* --- RESPONSIVENESS (Mobile-Specific Overrides) --- */
+        /* ================================================= */
+        
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+            }
+            
+            header h1 {
+                font-size: 1.1rem;
+            }
+            
+            .logout-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            main {
+                margin: 1.5rem auto;
+                padding: 0 0.8rem;
+            }
+
+            /* Stack stats boxes vertically on smaller screens (optional, but cleaner) */
+            .stats {
+                grid-template-columns: 1fr 1fr; /* 2 columns on small tablets */
+            }
+            
+            @media (max-width: 480px) {
+                 .stats {
+                    grid-template-columns: 1fr; /* 1 column on phones */
+                }
+            }
+
+            /* --- Table Responsiveness (The critical part) --- */
+            table {
+                border: 0;
+            }
+
+            table thead {
+                /* Hide table headers (but not display: none;, or the table won't work for screen readers) */
+                border: none;
+                clip: rect(0 0 0 0);
+                height: 1px;
+                margin: -1px;
+                overflow: hidden;
+                padding: 0;
+                position: absolute;
+                width: 1px;
+            }
+
+            table tr {
+                display: block;
+                margin-bottom: 1rem;
+                border: 1px solid #ddd;
+                border-radius: var(--radius);
+                background: var(--white);
+                box-shadow: var(--shadow);
+            }
+
+            table td {
+                /* Behave like a "row" */
+                border-bottom: 1px solid #eee;
+                display: block;
+                text-align: right;
+                padding-left: 50%; /* Space for the label */
+                position: relative;
+            }
+            
+            table td:last-child {
+                border-bottom: 0;
+            }
+
+            table td::before {
+                /* Create the mobile label using the data-label attribute */
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left;
+                font-weight: 600;
+                color: var(--primary-color);
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>Admin Dashboard</h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main>
+        <h2>Visitor Management Overview</h2>
+
+        <div class="stats">
+            <div class="stat-box">
+                <h3>Total Visitors</h3>
+                <p id="totalVisitors">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>Checked In</h3>
+                <p id="checkedIn">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>Checked Out</h3>
+                <p id="checkedOut">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>Appointments</h3>
+                <p id="appointments">0</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Schedule Appointment</h3>
+            <label for="visitorName">Visitor Full Name</label>
+            <input type="text" id="visitorName" placeholder="Enter visitor name">
+
+            <label for="visitorDept">Department</label>
+            <select id="visitorDept">
+                <option value="">-- Select Department --</option>
+                <option>Rectory</option>
+                <option>Registry</option>
+                <option>Computer Science</option>
+                <option>Electrical Engineering</option>
+                <option>Business Administration</option>
+                <option>Science Laboratory Technology</option>
+            </select>
+
+            <label for="visitorDate">Date</label>
+            <input type="date" id="visitorDate">
+
+            <button onclick="addSchedule()">Add Schedule</button>
+        </div>
+
+        <h3>Visitor List</h3>
+        <table id="visitorTable">
+            <thead>
+                <tr>
+                    <th>S/N</th>
+                    <th>Full Name</th>
+                    <th>Purpose</th>
+                    <th>Department</th>
+                    <th>Phone</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+
+        <h3>Scheduled Appointments</h3>
+        <table id="scheduleTable">
+            <thead>
+                <tr>
+                    <th>S/N</th>
+                    <th>Visitor Name</th>
+                    <th>Department</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </main>
+
+    <footer>
+        &copy; 2025 Visitor Management System | Ekiti State Polytechnic. All Rights Reserved.
+    </footer>
+
+    <script>
+        // ✅ Restrict access if admin not logged in
+if (!localStorage.getItem("loggedInAdmin")) {
+  alert("Access denied! Please log in first.");
+  window.location.href = "login.html";
+}
+        // Load data
+        let visitors = JSON.parse(localStorage.getItem("visitors")) || [];
+        let schedules = JSON.parse(localStorage.getItem("schedules")) || [];
+        
+        // Function to update local storage
+        function saveVisitors() {
+            localStorage.setItem("visitors", JSON.stringify(visitors));
+        }
+        function saveSchedules() {
+            localStorage.setItem("schedules", JSON.stringify(schedules));
+        }
+
+        function updateDashboard() {
+            document.getElementById("totalVisitors").textContent = visitors.length;
+            document.getElementById("checkedIn").textContent = visitors.filter(v => v.checkedOut === false).length;
+            document.getElementById("checkedOut").textContent = visitors.filter(v => v.checkedOut === true).length;
+            document.getElementById("appointments").textContent = schedules.length;
+        }
+        
+        // Helper function to create TD with data-label
+        function createTd(label, content) {
+            return `<td data-label="${label}">${content}</td>`;
+        }
+
+        function renderVisitors() {
+            const tbody = document.querySelector("#visitorTable tbody");
+            tbody.innerHTML = "";
+            visitors.forEach((v, i) => {
+                const actionButton = v.checkedOut ? '' : `<button class="check-btn" onclick="checkOut(${i})">Check Out</button>`;
+                
+                const row = `
+                    <tr>
+                        ${createTd("S/N", i + 1)}
+                        ${createTd("Full Name", v.fullname)}
+                        ${createTd("Purpose", v.purpose)}
+                        ${createTd("Department", v.department)}
+                        ${createTd("Phone", v.phone)}
+                        ${createTd("Check-In", v.checkIn)}
+                        ${createTd("Check-Out", v.checkOut || 'N/A')}
+                        ${createTd("Action", actionButton)}
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function renderSchedules() {
+            const tbody = document.querySelector("#scheduleTable tbody");
+            tbody.innerHTML = "";
+            schedules.forEach((s, i) => {
+                const actionButton = `<button class="delete-btn" onclick="deleteSchedule(${i})">Delete</button>`;
+                
+                const row = `
+                    <tr>
+                        ${createTd("S/N", i + 1)}
+                        ${createTd("Visitor Name", s.name)}
+                        ${createTd("Department", s.dept)}
+                        ${createTd("Date", s.date)}
+                        ${createTd("Action", actionButton)}
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function addSchedule() {
+            const name = document.getElementById("visitorName").value.trim();
+            const dept = document.getElementById("visitorDept").value;
+            const date = document.getElementById("visitorDate").value;
+
+            if (!name || !dept || !date) {
+                alert("Please fill all fields!");
+                return;
+            }
+
+            schedules.push({ name, dept, date });
+            saveSchedules();
+            renderSchedules();
+            updateDashboard();
+            document.getElementById("visitorName").value = "";
+            document.getElementById("visitorDept").value = "";
+            document.getElementById("visitorDate").value = "";
+        }
+
+        function deleteSchedule(index) {
+            schedules.splice(index, 1);
+            saveSchedules();
+            renderSchedules();
+            updateDashboard();
+        }
+
+        function checkOut(index) {
+            visitors[index].checkedOut = true;
+            visitors[index].checkOut = new Date().toLocaleTimeString();
+            saveVisitors();
+            renderVisitors();
+            updateDashboard();
+        }
+
+        function logout() {
+            // This is a placeholder for a real logout that might clear sessions
+            alert("Logout successful!");
+            // localStorage.removeItem("loggedInUser"); // Example session clear
+            window.location.href = "login.html"; // Redirect to a login page
+        }
+
+        renderVisitors();
+        renderSchedules();
+        updateDashboard();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visitor Reports | Ekiti State Polytechnic</title>
+<style>
+  :root {
+      --primary: #004aad;
+      --secondary: #002b75;
+      --light-bg: #f4f6f9;
+      --white: #ffffff;
+      --text: #333;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      --radius: 10px;
+  }
+    
+  * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+  }
+
+  body { 
+      font-family: 'Poppins', sans-serif; 
+      background: var(--light-bg); 
+      margin: 0; 
+      color: var(--text);
+      /* Make body minimum height to allow footer to stick to bottom naturally if needed */
+      min-height: 100vh;
+      display: flex; /* Flex container for footer placement */
+      flex-direction: column;
+  }
+    
+  /* --- Header --- */
+  header { 
+      background: var(--primary); 
+      color: var(--white); 
+      padding: 20px 10px; 
+      text-align: center; 
+      font-size: 1.4rem; 
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  } 
+    
+  /* --- Container & Search Bar --- */
+  .container { 
+      max-width: 1100px; 
+      margin: 30px auto; 
+      background: var(--white); 
+      padding: 20px; 
+      border-radius: var(--radius); 
+      box-shadow: var(--shadow); 
+      flex-grow: 1; /* Allows container to push footer down */
+  }
+    
+  .search-bar { 
+      display: flex; 
+      justify-content: space-between; 
+      gap: 10px;
+      margin-bottom: 20px; 
+  }
+    
+  input, select { 
+      padding: 12px; 
+      border: 1px solid #ccc; 
+      border-radius: 5px; 
+      font-size: 1rem; 
+      width: 50%;
+      flex-grow: 1;
+      min-width: 120px;
+  }
+    
+  input:focus, select:focus {
+      border-color: var(--primary);
+      outline: none;
+  }
+
+  /* --- Table Styles (Desktop View) --- */
+  table { 
+      width: 100%; 
+      border-collapse: collapse; 
+  }
+  th, td { 
+      padding: 12px 10px; 
+      border: 1px solid #ddd; 
+      text-align: left; 
+      font-size: 0.95rem;
+      /* Prevent cell content from wrapping awkwardly on smaller desktops */
+      white-space: nowrap; 
+  }
+  th { 
+      background: var(--primary); 
+      color: var(--white);
+      text-transform: uppercase;
+      font-weight: 600;
+  }
+  tr:nth-child(even) { 
+      background: #f2f2f2; 
+  }
+  
+  /* Centering the "No records" message */
+  #reportTableBody tr td[colspan='6'] {
+      text-align: center;
+      font-style: italic;
+      color: #666;
+  }
+
+  /* --- Footer --- */
+  footer { 
+      text-align: center; 
+      background: var(--secondary); 
+      color: var(--white); 
+      padding: 15px; 
+      margin-top: auto; /* Push footer to the bottom */
+      font-size: 0.85rem;
+      width: 100%;
+  }
+    
+  /* ========================================= */
+  /* --- RESPONSIVENESS (Mobile Overrides) --- */
+  /* ========================================= */
+  @media (max-width: 768px) {
+      .container {
+          margin: 15px;
+          padding: 15px;
+      }
+
+      /* Stack search/filter bar vertically */
+      .search-bar {
+          flex-direction: column;
+      }
+      input, select {
+          width: 100%;
+          margin-bottom: 10px;
+      }
+      
+      /* --- Table Transformation --- */
+      table {
+          border: none;
+      }
+      
+      table thead {
+          /* Hide table headers */
+          border: none;
+          clip: rect(0 0 0 0);
+          height: 1px;
+          margin: -1px;
+          overflow: hidden;
+          padding: 0;
+          position: absolute;
+          width: 1px;
+      }
+
+      table tr {
+          display: block;
+          margin-bottom: 15px;
+          border: 1px solid #ddd;
+          border-radius: var(--radius);
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      table td {
+          /* Behave like a "row" */
+          border-bottom: 1px solid #eee;
+          display: block;
+          text-align: right;
+          padding-left: 50%;
+          position: relative;
+          font-size: 0.9rem;
+          white-space: normal; /* Allow content to wrap in mobile view */
+      }
+      
+      table td:last-child {
+          border-bottom: 0;
+      }
+
+      table td::before {
+          /* Create the mobile label using the data-label attribute */
+          content: attr(data-label);
+          position: absolute;
+          left: 10px;
+          width: 45%;
+          padding-right: 10px;
+          white-space: nowrap;
+          text-align: left;
+          font-weight: 600;
+          color: var(--primary);
+      }
+      
+      /* FIX: Remove the problematic margin-top from the footer in the media query.
+         The flexbox properties on the body handle the placement now. */
+      footer { 
+          margin-top: 20px; /* Small buffer */
+      }
+  }
+</style>
+</head>
+<body>
+
+<header>Visitor Reports - Ekiti State Polytechnic</header>
+<div class="container">
+  <div class="search-bar">
+    <input type="text" id="searchName" placeholder="Search by name">
+    <select id="filterDept">
+      <option value="">All Departments</option>
+      <option>Computer Science</option>
+      <option>Business Administration</option>
+      <option>Science Laboratory Technology</option>
+      <option>Electrical Engineering</option>
+      <option>Rectory</option>
+      <option>Registry</option>
+    </select>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Full Name</th>
+        <th>Purpose</th>
+        <th>Department</th>
+        <th>Phone</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody id="reportTableBody"></tbody>
+  </table>
+</div>
+
+<footer>
+    &copy; 2025 Visitor Management System | Ekiti State Polytechnic. All Rights Reserved.
+</footer>
+
+<script>
+  // --- Data & Element Setup ---
+  // Ensure the script can create data-label attributes for mobile display
+  const visitors = JSON.parse(localStorage.getItem("visitors")) || [];
+  const tableBody = document.getElementById("reportTableBody");
+  
+  // Helper function to create TD with data-label for mobile view
+  function createTd(label, content) {
+      return `<td data-label="${label}">${content}</td>`;
+  }
+
+  function displayVisitors(data) {
+    tableBody.innerHTML = "";
+    if (data.length === 0) {
+      tableBody.innerHTML = "<tr><td colspan='6'>No records found.</td></tr>";
+      return;
+    }
+    
+    // Define the column names for mobile labels
+    const labels = ["#", "Full Name", "Purpose", "Department", "Phone", "Date"];
+
+    data.forEach((v, i) => {
+      // Use v.checkIn for the Date field as it's the most likely source of entry date
+      const dateContent = v.checkIn ? v.checkIn.split(' ')[0] : 'N/A'; // Get just the date part if checkIn contains time
+
+      const rowData = [
+          i + 1,
+          v.fullname || 'N/A',
+          v.purpose || 'N/A',
+          v.department || 'N/A',
+          v.phone || 'N/A',
+          dateContent 
+      ];
+
+      let rowHtml = '<tr>';
+      rowData.forEach((content, index) => {
+          rowHtml += createTd(labels[index], content);
+      });
+      rowHtml += '</tr>';
+
+      tableBody.innerHTML += rowHtml;
+    });
+  }
+
+  // --- Filtering Logic ---
+  const applyFilters = () => {
+    const query = document.getElementById("searchName").value.toLowerCase();
+    const dept = document.getElementById("filterDept").value;
+    
+    const filtered = visitors.filter(v => 
+      // Name filter
+      (v.fullname && v.fullname.toLowerCase().includes(query)) && 
+      // Department filter
+      (dept === "" || (v.department && v.department === dept))
+    );
+    displayVisitors(filtered);
+  };
+
+  document.getElementById("searchName").addEventListener("input", applyFilters);
+  document.getElementById("filterDept").addEventListener("change", applyFilters);
+
+  // Initial load
+  displayVisitors(visitors);
+</script>
+</body>
+</html>

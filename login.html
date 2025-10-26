@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Access | Visitor Management System</title>
+  <style>
+    :root {
+      --primary-color: #004aad;
+      --secondary-color: #f4f6f8;
+      --white: #fff;
+      --shadow: 0 2px 10px rgba(0,0,0,0.1);
+      --radius: 10px;
+    }
+
+    body {
+      background: var(--secondary-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container {
+      background: var(--white);
+      width: 350px;
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    h2 {
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    button {
+      width: 100%;
+      background: var(--primary-color);
+      color: var(--white);
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 10px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #003580;
+    }
+
+    .toggle, .forgot {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #333;
+    }
+
+    .toggle span, .forgot span {
+      color: var(--primary-color);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #forgotContainer {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div class="container" id="loginContainer">
+    <h2>Admin Login</h2>
+
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <button onclick="handleLogin()">Login</button>
+
+    <div class="forgot">
+      <span onclick="showForgot()">Forgot Password?</span>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD PAGE -->
+  <div class="container" id="forgotContainer">
+    <h2>Reset Password</h2>
+    <p style="font-size:0.9rem;">Use same username: <b>admin</b></p>
+
+    <select id="deptSelect">
+      <option value="">-- Select Department --</option>
+      <option>Rectory</option>
+      <option>Registry</option>
+      <option>Computer Science</option>
+      <option>Electrical Engineering</option>
+      <option>Business Administration</option>
+      <option>Science Laboratory Technology</option>
+    </select>
+
+    <input type="password" id="newPassword" placeholder="Enter new password" required>
+    <button onclick="resetPassword()">Reset Password</button>
+
+    <div class="toggle">
+      <span onclick="backToLogin()">Back to Login</span>
+    </div>
+  </div>
+
+  <script>
+    // Static username
+    const staticUsername = "Admin";
+
+    // Default passwords for each department
+    const defaultPasswords = {
+      "Rectory": "rectory123",
+      "Registry": "registry123",
+      "Computer Science": "cs123",
+      "Electrical Engineering": "ee123",
+      "Business Administration": "ba123",
+      "Science Laboratory Technology": "slt123"
+    };
+
+    // Load or initialize stored passwords
+    let adminPasswords = JSON.parse(localStorage.getItem("adminPasswords")) || defaultPasswords;
+    localStorage.setItem("adminPasswords", JSON.stringify(adminPasswords));
+
+    // LOGIN FUNCTION
+    function handleLogin() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (username !== staticUsername) {
+        alert("Invalid username. Use 'Admin'.");
+        return;
+      }
+
+      // Find department with matching password
+      const department = Object.keys(adminPasswords).find(
+        dept => adminPasswords[dept] === password
+      );
+
+      if (department) {
+        alert(`Login successful! Welcome, ${department} department.`);
+        localStorage.setItem("loggedInAdmin", department);
+        window.location.href = "dashboard.html";
+      } else {
+        alert("Invalid password! Please try again.");
+      }
+    }
+
+    // SHOW FORGOT PASSWORD SECTION
+    function showForgot() {
+      document.getElementById("loginContainer").style.display = "none";
+      document.getElementById("forgotContainer").style.display = "block";
+    }
+
+    // BACK TO LOGIN PAGE
+    function backToLogin() {
+      document.getElementById("forgotContainer").style.display = "none";
+      document.getElementById("loginContainer").style.display = "block";
+    }
+
+    // RESET PASSWORD
+    function resetPassword() {
+      const department = document.getElementById("deptSelect").value;
+      const newPassword = document.getElementById("newPassword").value.trim();
+
+      if (!department) {
+        alert("Please select your department.");
+        return;
+      }
+      if (!newPassword) {
+        alert("Please enter a new password.");
+        return;
+      }
+
+      adminPasswords[department] = newPassword;
+      localStorage.setItem("adminPasswords", JSON.stringify(adminPasswords));
+
+      alert(`Password for ${department} updated successfully!`);
+      backToLogin();
+    }
+  </script>
+</body>
+</html>
